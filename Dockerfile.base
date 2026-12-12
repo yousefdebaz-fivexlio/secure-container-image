@@ -27,6 +27,8 @@ COPY --from=base /etc/ssl/certs/ca-certificates.crt /out/ca-certificates.crt
 RUN wget --quiet -O /out/aws-rds.crt https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem \
     && cat /out/aws-rds.crt >> /out/ca-certificates.crt
 
-FROM base AS rds
+FROM rds-bundle AS rds
+RUN apt-get update && apt-get install -y --no-install-recommends libc6=2.41-12+deb13u6 \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=rds-bundle /out/ca-certificates.crt /out/aws-rds.crt /etc/ssl/certs/
 LABEL io.fivexl.image.variant=rds
